@@ -59,6 +59,8 @@ says so at its top; everything else is byte-identical to upstream.
     the game's picture as it is; `~7` puts the background on its tile grid,
     so it moves 8 pixels at a time (the sprites as they are) and the
     ColecoVision's encoder finds more of its cells already on the console.
+    A scroll goes to the nearest 8-pixel step (`SNAP()`), not the one
+    below, so a shake of a few pixels stays still rather than jumping 8.
   - The tile cache's slots: a stack of the free ones (`cacheFree`), the
     tile each holds (`cacheOwner`), and a clock hand (`cacheKillPtr`) for a
     tile with no slot free; `cachePtr` holds the slot's number, not its

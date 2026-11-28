@@ -30,8 +30,12 @@ uint8 is_vram_dirty;
 
 /* (cvcart) the scroll registers are masked with this: ~7 draws the
    background on its tile grid (it moves 8 pixels at a time, the sprites as
-   they are), so the ColecoVision's encoder finds more of its cells again */
+   they are), so the ColecoVision's encoder finds more of its cells again.
+   A scroll goes to the nearest step, not the one below: a shake of a few
+   pixels (Bust-A-Move's, before the ceiling drops) stays still, where
+   rounding down made it jump 8. */
 int render_snap = ~0;
+#define SNAP(s) (((s) + ((~render_snap + 1) >> 1)) & render_snap)
 
 /* (cvcart) nonzero: the background isn't drawn. Each line is the backdrop's
    colour (R7) with the sprites over it, all of them: no tile is in front.
@@ -437,13 +441,13 @@ void in_ram(render_bg_sms)(int line)
 {
     int locked = 0;
     /* The name table is 28 rows tall, or 32 in the 224-line mode */
-    int v_line = line + (vdp.reg[9] & render_snap);
+    int v_line = line + SNAP(vdp.reg[9]);   /* (cvcart) */
     if (IS_224_MODE)
         v_line &= 0xFF;
     else if (v_line >= 224)
         v_line -= 224;
     int v_row = (v_line & 7) << 3;
-    int hscroll = ((vdp.reg[0] & 0x40) && (line < 0x10)) ? 0 : ((0x100 - vdp.reg[8]) & render_snap);
+    int hscroll = ((vdp.reg[0] & 0x40) && (line < 0x10)) ? 0 : SNAP(0x100 - vdp.reg[8]);   /* (cvcart) */
     int column = vp_hstart;
     uint16 attr;
     uint16 *nt = (uint16 *)&vdp.vram[vdp.ntab + ((v_line >> 3) << 6)];
@@ -534,13 +538,13 @@ void in_ram(render_bg_sms)(int line)
 void render_bg_gg(int line)
 {
     /* The name table is 28 rows tall, or 32 in the 224-line mode */
-    int v_line = line + (vdp.reg[9] & render_snap);
+    int v_line = line + SNAP(vdp.reg[9]);   /* (cvcart) */
     if (IS_224_MODE)
         v_line &= 0xFF;
     else if (v_line >= 224)
         v_line -= 224;
     int v_row = (v_line & 7) << 3;
-    int hscroll = ((0x100 - vdp.reg[8]) & render_snap);
+    int hscroll = SNAP(0x100 - vdp.reg[8]);   /* (cvcart) */
     int column;
     uint16 attr;
     uint16 *nt = (uint16 *)&vdp.vram[vdp.ntab + ((v_line >> 3) << 6)];

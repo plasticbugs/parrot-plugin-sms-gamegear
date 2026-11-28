@@ -688,11 +688,14 @@ static void going_back(void) {
 
 // the menu's note, should RESET come: the scrolling (sm, ti) and the
 // background (A all, G grey, O off), pictures this second, TV frames the
-// cart was late for, its slowest frame, then the RAM left ("m"), or once a
-// pad has been in, the longest cvpad_task() in ms; 30 characters at most,
-// what the menu shows. And in the return block now, where the Z80 is,
-// should the watchdog reboot into the menu.
-static uint32_t mem_left;
+// cart was late for, its slowest frame, then the bus loop's counts since
+// the start (cvframes.h): p, addresses that looked like a select for two
+// samples and weren't; s, selects taken as their read ended; h, addresses
+// that looked like the header ($8000) and weren't. Each is 99 at most
+// (99: that or more). 30 characters at most, what the menu shows ("SMS "
+// goes when they'd be more). And in the return block now, where the Z80
+// is, should the watchdog reboot into the menu.
+static volatile uint32_t mem_left __attribute__((used));   // the RAM left: test/onarm.py reads it (the note has no room)
 
 static void update_note(void) {
     static uint32_t t_last, late_last;
@@ -704,13 +707,12 @@ static void update_note(void) {
     uint32_t shown = enc.stats.shown + enc.stats.same;
     unsigned per_s = MIN(shown - shown_at_note, 99u), dl = MIN(late - late_last, 99u),
              ms = MIN(us_max / 1000, 99u), tenths = us_max / 100 % 10;
-    int n = snprintf(note, sizeof note, "SMS %s%c %u %uL %u.%ums ", snapped ? "ti" : "sm", "AGO"[bg_mode], per_s, dl, ms, tenths);
-    if (cvpad_seen()) {
-        unsigned pad = MIN(cvpad_task_max_us() / 10, 999u);
-        snprintf(note + n, sizeof note - (size_t)n, "pad %u.%02u", pad / 100, pad % 100);
-    } else {
-        snprintf(note + n, sizeof note - (size_t)n, "m %lu", (unsigned long)mem_left);
-    }
+    uint32_t p, sel, h;
+    cvf_bus_counts(&p, &sel, &h);
+    char s[48];
+    int n = snprintf(s, sizeof s, "SMS %s%c %u %uL %u.%ums p%lu s%lu h%lu", snapped ? "ti" : "sm", "AGO"[bg_mode], per_s, dl,
+                     ms, tenths, (unsigned long)MIN(p, 99u), (unsigned long)MIN(sel, 99u), (unsigned long)MIN(h, 99u));
+    snprintf(note, sizeof note, "%.30s", n <= 30 ? s : s + 4);   // (33 at most: 29 without "SMS ")
     cvf_note(note);
     t_last = t;
     late_last = late;

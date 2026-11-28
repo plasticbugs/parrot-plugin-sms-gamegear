@@ -30,8 +30,8 @@ include(${PARROTCART_SDK}/sdk/cvplugin.cmake)
 
 # The same source makes the same file, whenever it's built: the compiler's
 # __DATE__ and __TIME__ (the build date in the binary info) come from
-# SOURCE_DATE_EPOCH, fixed here at the build's day, 2026-11-23.
-set(BUILD_EPOCH 1795435200)
+# SOURCE_DATE_EPOCH, fixed here at the build's day, 2026-11-28.
+set(BUILD_EPOCH 1795867200)
 set(CMAKE_C_COMPILER_LAUNCHER ${CMAKE_COMMAND} -E env SOURCE_DATE_EPOCH=${BUILD_EPOCH})
 set(CMAKE_CXX_COMPILER_LAUNCHER ${CMAKE_COMMAND} -E env SOURCE_DATE_EPOCH=${BUILD_EPOCH})
 
@@ -49,7 +49,9 @@ target_include_directories(sms PRIVATE ${S} ${S}/port ${CMAKE_CURRENT_LIST_DIR}/
 # SMS_224_SHIFT: the 224-line mode loses 16 lines at the top and the bottom.
 # CACHEDTILES: SMS Plus's tile cache, 64 bytes a tile.
 # NESCV_LUTS: nescv_band_luts(), for the grey background's dots (smscv.h).
-target_compile_definitions(sms PRIVATE LSB_FIRST=1 SMS_224_SHIFT=16 CACHEDTILES=512 NESCV_LUTS)
+# NESCV_HEAL: each list sends a register and a slice of VRAM again, so a byte
+# the console read wrong off the bus is gone within about half a second (nescv.h).
+target_compile_definitions(sms PRIVATE LSB_FIRST=1 SMS_224_SHIFT=16 CACHEDTILES=512 NESCV_LUTS NESCV_HEAL)
 # RAM: the plugin runs from SRAM, and SMS Plus's memory is what's left past
 # .bss. The SDK's printf without floats (nothing here prints one): 2K.
 target_compile_definitions(sms PRIVATE PICO_PRINTF_SUPPORT_FLOAT=0 PICO_PRINTF_SUPPORT_EXPONENTIAL=0)
@@ -60,6 +62,6 @@ cvpsram_use(sms)
 cvpad_use(sms)                              # USB game pads: the port is a host
 pico_enable_stdio_usb(sms 0)
 pico_enable_stdio_uart(sms 0)
-cvcart_plugin(sms ID parrotcart.mastersystem NAME "SMS & Game Gear" VERSION 0.2.8 BY "Parrot Cart"
+cvcart_plugin(sms ID parrotcart.mastersystem NAME "SMS & Game Gear" VERSION 0.2.9 BY "Parrot Cart"
               HOME /SMS OPENS .sms .gg .sg USES usb-host psram ICON src/sms_icon.txt FILE_ICON src/sms_file_icon.txt
               README CART-README.md)
