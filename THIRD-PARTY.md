@@ -10,6 +10,7 @@ The plugin's own code, in `src/`, is under the GNU GPL, version 3
 | `vendor/smsplus/tms.c`, `tms.h` | SG-1000 support, from SMS Plus GX | GPL-2.0 |
 | `vendor/smsplus/z80.c`, `z80.h`, `z80daa.h` | Juergen Buchmueller's portable Z80 (V2.7), from MAME, unchanged | his notice at the top of `z80.c`: "released as freeware for non-commercial purposes" |
 | `sdk/firmware/revc/sdk/tinyusb/` | [TinyUSB](https://github.com/hathach/tinyusb) (Ha Thach and contributors), with the cart's fixes, listed in its `VENDORED.md` | MIT (`sdk/firmware/revc/sdk/tinyusb/LICENSE`) |
+| `sdk/firmware/revc/sdk/xinput.c`, `xinput.h` and the Xbox pads' driver in `cvpad.c` | ported from [OGX-Mini](https://github.com/wiredopposite/OGX-Mini)'s wired host drivers (Copyright (c) 2024 wiredOpposite, (c) 2024 OpenStickCommunity, (c) 2021 Jason Skuby, (c) 2020 Ryan Wendland), in C | MIT (in `xinput.c`) |
 | `cmake/pico_sdk_import.cmake` | from the [Raspberry Pi Pico SDK](https://github.com/raspberrypi/pico-sdk) | BSD 3-Clause |
 
 The Z80 core's notice allows free redistribution, changed or not, as long

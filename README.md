@@ -48,6 +48,7 @@ The first pad plays along with the console's controller as player 1. A second pa
 - SG-1000 support (tms.c) from SMS Plus GX, under the GPL-2.0.
 - The Z80 core by Juergen Buchmueller, from MAME, free for non-commercial use.
 - TinyUSB by Ha Thach, under the MIT license. The source is at https://github.com/hathach/tinyusb
+- OGX-Mini's Xbox pad drivers by wiredOpposite, OpenStickCommunity, Jason Skuby and Ryan Wendland, under the MIT license. The source is at https://github.com/wiredopposite/OGX-Mini
 - The plugin itself is by Parrot Cart. As a whole it's under the GPL-3.0, and it's free. Its full source is linked next to its download.
 
 ## Build it yourself
