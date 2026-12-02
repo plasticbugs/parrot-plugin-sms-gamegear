@@ -1,6 +1,8 @@
-Fixes the full-screen flashes and most of the stray lines on consoles without the Super Game Module.
-
 Changes since 0.2.10:
 
-- The console now reads each frame's picture from the same part of the cart as the code that draws it. Before, it switched between two parts of the cart on almost every read, and without the Super Game Module that sometimes put garbage over the whole screen for a frame.
-- Works with more USB pads: Xbox 360, Xbox One and Series pads, and the Logitech F310 in either mode. Fixes pads that were found but never sent their buttons.
+- Fixes the full-screen flashes and most of the stray lines on consoles without the Super Game Module.
+- More USB pads work: Xbox 360, Xbox One and Series pads, and the Logitech F310 in either mode. Pads that showed up but never sent their buttons work now too. The Xbox pad support is ported from OGX-Mini (MIT).
+
+It's made with SMS Plus by Charles MacDonald (GPL-2.0-or-later), its Pico port pico-smsplus by Frank Hoedemakers (GPL-3.0), the SG-1000 support from SMS Plus GX (GPL-2.0), the Z80 core by Juergen Buchmueller from MAME, TinyUSB (MIT) and OGX-Mini's Xbox pad drivers (MIT). The plugin is under the GPL-3.0. The README and THIRD-PARTY.md have the full credits.
+
+Source: https://github.com/plasticbugs/parrot-plugin-sms-gamegear/tree/v0.2.12
