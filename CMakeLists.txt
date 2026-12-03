@@ -57,11 +57,13 @@ target_compile_definitions(sms PRIVATE LSB_FIRST=1 SMS_224_SHIFT=16 CACHEDTILES=
 target_compile_definitions(sms PRIVATE PICO_PRINTF_SUPPORT_FLOAT=0 PICO_PRINTF_SUPPORT_EXPONENTIAL=0)
 cvframes_use(sms)
 cvframes_serve2(sms)   # core 1's bus loop acts on two samples of the pins that agree (sdk/cvfserve.S)
+cvframes_controller2(sms)   # the kernel reads controller 2 too: player 2 (cvf_input2)
 cvsd_use(sms)
 cvpsram_use(sms)
 cvpad_use(sms)                              # USB game pads: the port is a host
 pico_enable_stdio_usb(sms 0)
 pico_enable_stdio_uart(sms 0)
-cvcart_plugin(sms ID parrotcart.mastersystem NAME "SMS & Game Gear" VERSION 0.2.12 BY "Parrot Cart"
+cvcart_plugin(sms ID parrotcart.mastersystem NAME "SMS & Game Gear" VERSION 0.3.0 BY "Parrot Cart"
               HOME /SMS OPENS .sms .gg .sg USES usb-host psram ICON src/sms_icon.txt FILE_ICON src/sms_file_icon.txt
+              ROOM 78848           # SMS Plus's memory (main()'s core)
               README CART-README.md)

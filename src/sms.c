@@ -18,8 +18,9 @@
 // PSRAM and is read through the XIP cache, which is the PSRAM's alone (this
 // plugin runs from SRAM).
 //
-// The controller: joystick = D-pad, left fire = button 1, right fire =
-// button 2, # = Pause (the Game Gear's Start). Keypad 0 switches the
+// The controllers: joystick = D-pad, left fire = button 1, right fire =
+// button 2, # = Pause (the Game Gear's Start), the console's first for
+// player 1 and its second for player 2. On the first, keypad 0 switches the
 // scrolling: smooth (the background moves as the game's does) or by tiles
 // (on its 8-pixel grid: more pictures a second, as the console then holds
 // most cells already). Keypad 1 switches the background: as the game's, grey
@@ -29,8 +30,10 @@
 // held, then green, cyan or red).
 //
 // USB game pads (cvpad.h; a Switch Pro Controller or a plain HID pad,
-// through a powered hub on the cart's USB port): the first is player 1,
-// with the console's controller, the second player 2. D-pad or left stick
+// through a powered hub on the cart's USB port): the first is player 1's,
+// the second player 2's, beside the console's controllers, till - held and R
+// pressed makes a pad player 2's or - and L player 1's, and the other one
+// the other's (cvplayers.h). D-pad or left stick
 // = D-pad, the bottom face button = button 1 and the right one = button 2,
 // + = Pause / Start; R switches the scrolling, L the background; ZL held for
 // a second saves a state, ZR loads it.
@@ -51,6 +54,7 @@
 #include "cvdiag.h"
 #include "cvframes.h"
 #include "cvpad.h"
+#include "cvplayers.h"
 #include "cvpsram.h"
 #include "cvsd.h"
 #include "font8.h"
@@ -569,6 +573,7 @@ static void card_watch(uint32_t now) {
 static bool playing, snapped;
 static int bg_mode;                 // SMSCORE_BG_ALL, _GREY, _OFF
 static uint8_t last_key = 0x0F;
+static cvplayers_t players;         // which player each USB pad is
 static uint32_t last_usb;           // pad 0's buttons, for the presses
 static uint32_t late, us_max, shown_at_note;
 static uint8_t hold_key;            // 0x5 (7) or 0xB (9) held, for hold_n frames
@@ -597,6 +602,13 @@ static uint8_t pad_from_usb(const gamepad_t *g, bool *pause) {
     if (b & GP_SOUTH) p |= SMSCORE_B1;
     if (b & GP_EAST) p |= SMSCORE_B2;
     if (b & GP_PLUS) *pause = true;
+    return p;
+}
+
+// both of a pair at once (a console's stick and a USB pad): neither, as on a real pad
+static uint8_t no_opposites(uint8_t p) {
+    if ((p & (SMSCORE_UP | SMSCORE_DOWN)) == (SMSCORE_UP | SMSCORE_DOWN)) p &= (uint8_t)~(SMSCORE_UP | SMSCORE_DOWN);
+    if ((p & (SMSCORE_LEFT | SMSCORE_RIGHT)) == (SMSCORE_LEFT | SMSCORE_RIGHT)) p &= (uint8_t)~(SMSCORE_LEFT | SMSCORE_RIGHT);
     return p;
 }
 
@@ -650,11 +662,14 @@ static void game_frame(uint32_t frames) {
     if (key != last_key && key == 0xA) snap(!snapped);   // 0, on the press
     if (key != last_key && key == 0xD) next_bg();        // 1
     last_key = key;
-    uint8_t p0 = pad_from_cv(joy, fire), p1 = 0;
-    bool pause = key == 0x6;        // #
+    uint8_t p[2], key2;
+    p[0] = pad_from_cv(joy, fire);
+    cvf_input2(&joy, &fire, &key2);
+    p[1] = pad_from_cv(joy, fire);
+    bool pause = key == 0x6 || key2 == 0x6;     // #
     gamepad_t g;
     if (cvpad_get(0, &g)) {
-        p0 |= pad_from_usb(&g, &pause);
+        p[cvplayers_pad(&players, 0, &g)] |= pad_from_usb(&g, &pause);
         const uint32_t down = g.buttons & ~last_usb;
         if (down & GP_R) snap(!snapped);
         if (down & GP_L) next_bg();
@@ -662,12 +677,9 @@ static void game_frame(uint32_t frames) {
         else if (key == 0xF && (g.buttons & GP_ZR)) key = 0xB;
         last_usb = g.buttons;
     } else last_usb = 0;
-    if (cvpad_get(1, &g)) p1 = pad_from_usb(&g, &pause);
-    // both of a pair at once (the console's stick and a pad): neither, as on a real pad
-    if ((p0 & (SMSCORE_UP | SMSCORE_DOWN)) == (SMSCORE_UP | SMSCORE_DOWN)) p0 &= (uint8_t)~(SMSCORE_UP | SMSCORE_DOWN);
-    if ((p0 & (SMSCORE_LEFT | SMSCORE_RIGHT)) == (SMSCORE_LEFT | SMSCORE_RIGHT)) p0 &= (uint8_t)~(SMSCORE_LEFT | SMSCORE_RIGHT);
+    if (cvpad_get(1, &g)) p[cvplayers_pad(&players, 1, &g)] |= pad_from_usb(&g, &pause);
     holds(key, frames);
-    smscore_input(p0, p1, pause);
+    smscore_input(no_opposites(p[0]), no_opposites(p[1]), pause);
     smscore_frame(nescv_wants_picture(&enc) ? &enc : NULL, ++pic_index);
     uint8_t psg[SMSCV_PSG_MAX];
     send(psg, smscore_psg(psg));

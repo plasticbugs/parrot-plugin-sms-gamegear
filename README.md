@@ -18,6 +18,7 @@ On the ColecoVision controller:
 - Keypad 0 switches between smooth scrolling and scrolling by tiles.
 - Keypad 1 switches the background between the game's colors, gray, and off.
 - Hold keypad 7 for a second to save a state, or 9 to load it.
+- The controller in port 2 has the joystick, the fire buttons and #. The other keys are on port 1.
 - Press RESET on the console to go back to the menu, or hold both fire buttons and \* for 2 seconds (Select and Start on a USB pad).
 
 On a USB pad:
@@ -28,7 +29,11 @@ On a USB pad:
 - R switches the scrolling, and L switches the background.
 - Hold ZL for a second to save a state, or ZR to load it.
 
-The first pad plays along with the console's controller as player 1. A second pad is player 2.
+## Two players
+
+- Player 1 has the ColecoVision controller in port 1, or the first USB pad.
+- Player 2 has the controller in port 2, or the second USB pad. Any mix works.
+- To make a USB pad player 2, hold Select (minus) on it and press R. To make it player 1, hold Select and press L. The other pad becomes the other player. With only one pad, this lets one person use the pad and the other a ColecoVision controller.
 
 ## Saves
 
