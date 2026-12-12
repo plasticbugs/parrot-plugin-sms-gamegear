@@ -4,7 +4,7 @@ This plugin plays Sega Master System and Game Gear games on the ColecoVision. It
 
 ## Setup
 
-Copy `SMS.CVP` into the `/PLUGINS` folder on the card. Put your `.sms`, `.gg` and `.sg` files in `/SMS`, or anywhere else on the card. Pick one in the menu to play it.
+Copy `SMS.CVP` into the `/PLUGINS` folder on the card. Put your `.sms` and `.sg` files in `/SMS` and your `.gg` files in `/Game Gear`, or anywhere else on the card. Pick one in the menu to play it.
 
 USB pads need a powered hub on the cart's USB port, because the cart can't power them. A Switch Pro Controller or a plain HID pad works.
 
