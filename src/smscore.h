@@ -51,6 +51,10 @@ void smscore_snap(bool on);
 enum { SMSCORE_BG_ALL, SMSCORE_BG_GREY, SMSCORE_BG_OFF, SMSCORE_BG_N };
 void smscore_bg(int mode);
 
+// a 224-line picture squeezed into the 192 (smscv.h), or its middle 192;
+// any other picture is the same either way
+void smscore_squeeze(bool on);
+
 // the cart's battery RAM (32K; NULL for an SG-1000 game, whose RAM isn't
 // kept), and whether the game has switched it on since the start
 uint8_t *smscore_sram(void);

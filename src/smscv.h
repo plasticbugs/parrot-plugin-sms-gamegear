@@ -9,7 +9,10 @@
 // and each band of 8 lines goes to the encoder as it's done, with no
 // picture buffer. A Game Gear's 160 x 144 sits in the middle, where it is
 // in the Master System's picture anyway, with black around it; the
-// 224-line mode loses 16 lines at the top and 16 at the bottom.
+// 224-line mode (a few Codemasters games) loses 16 lines at the top and 16
+// at the bottom, or, squeezed (smscv_t's squeeze), one line in seven: the
+// seventh, the fourteenth ... of the 224, always the same ones, the rest as
+// they are, so each row still has no more colours than the game gave it.
 //
 // Colours: the Master System's 64 (2 bits each of red, green and blue) go
 // to the nearest of the TMS9918's 15, the greys to black, grey and white
@@ -60,6 +63,7 @@
 
 #define SMSCV_W 256
 #define SMSCV_H 192
+#define SMSCV_TALL 16            // a 224-line picture's lines above the 192, and below them
 #define SMSCV_EDGE 0x80          // a pixel outside the picture (SMS Plus never draws bit 7)
 #define SMSCV_GREY 0x81          // a grey pixel (the edge's byte is black); grey backgrounds only
 #define SMSCV_PSG_MAX 11
@@ -77,6 +81,8 @@ typedef struct {
     int band_at;                 // the band being drawn
     uint8_t rows;                // its rows drawn so far (a bit each)
     bool gg;                     // a Game Gear: its 160 x 144 only
+    bool squeeze;                // the 224-line mode's lines all in, one in seven left out
+    bool tall;                   // this frame is one of those
     bool grey;                   // all but the sprites in black and grey
     uint8_t grey_lut[4][256];    // lut for that, by the pixel's place: [(y & 1) * 2 + (x & 1)]
     uint8_t luma[32];            // the palette's lumas
@@ -103,7 +109,8 @@ void smscv_init(smscv_t *s);
 void smscv_palette(smscv_t *s, int index, const uint8_t *cram, int type, bool tms);
 void smscv_frame_start(smscv_t *s, nescv_t *enc, int type);
 // SMS Plus's sms_render_line(line, buf): buf NULL for a line outside the
-// picture; lines outside 0-191 are let be
+// picture; lines outside 0-191 are let be. A frame in the 224-line mode
+// starts at -SMSCV_TALL (CMakeLists.txt's SMS_224_SHIFT) and has 224.
 void smscv_line(smscv_t *s, int line, const uint8_t *buf);
 // the frame's picture to the encoder (if it was taking one); reg7 the VDP's
 // R7, whose low 4 bits are the border's colour (16 + n in Mode 4, n in the

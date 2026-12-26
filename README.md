@@ -17,6 +17,7 @@ On the ColecoVision controller:
 - Keypad # is Pause. On a Game Gear game it's Start.
 - Keypad 0 switches between smooth scrolling and scrolling by tiles.
 - Keypad 1 switches the background between the game's colors, gray, and off.
+- Keypad 3 squeezes a tall picture to fit, and back.
 - Hold keypad 7 for a second to save a state, or 9 to load it.
 - The controller in port 2 has the joystick, the fire buttons and #. The other keys are on port 1.
 - Press RESET on the console to go back to the menu, or hold both fire buttons and \* for 2 seconds (Select and Start on a USB pad).
@@ -43,6 +44,7 @@ On a USB pad:
 
 ## Notes
 
+- A few Master System games by Codemasters draw 224 lines: Micro Machines, Cosmic Spacehead and the Dizzy games. The TV shows the middle 192. Keypad 3 squeezes all 224 in, by leaving out one line in seven. It changes nothing in other games.
 - There's no FM sound, so games play their regular music instead.
 - Game Gear stereo, the Light Phaser, paddles, the Sports Pad and 3-D glasses aren't supported.
 

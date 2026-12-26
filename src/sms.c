@@ -25,7 +25,9 @@
 // (on its 8-pixel grid: more pictures a second, as the console then holds
 // most cells already). Keypad 1 switches the background: as the game's, grey
 // (black and grey behind the sprites, which keep their colours), or off
-// (the sprites over the backdrop's colour); see ../smscv.h. 7 held for a
+// (the sprites over the backdrop's colour); see ../smscv.h. Keypad 3
+// squeezes a 224-line picture into the 192 (one line in seven left out)
+// and back; the others stay as they are. 7 held for a
 // second saves a state, 9 loads it (the border turns yellow while it's
 // held, then green, cyan or red).
 //
@@ -570,7 +572,7 @@ static void card_watch(uint32_t now) {
 
 // ---- the game -----------------------------------------------------------------------
 
-static bool playing, snapped;
+static bool playing, snapped, squeezed;
 static int bg_mode;                 // SMSCORE_BG_ALL, _GREY, _OFF
 static uint8_t last_key = 0x0F;
 static cvplayers_t players;         // which player each USB pad is
@@ -661,6 +663,7 @@ static void game_frame(uint32_t frames) {
     cvf_input(&joy, &fire, &key);
     if (key != last_key && key == 0xA) snap(!snapped);   // 0, on the press
     if (key != last_key && key == 0xD) next_bg();        // 1
+    if (key != last_key && key == 0xC) smscore_squeeze(squeezed = !squeezed);   // 3
     last_key = key;
     uint8_t p[2], key2;
     p[0] = pad_from_cv(joy, fire);

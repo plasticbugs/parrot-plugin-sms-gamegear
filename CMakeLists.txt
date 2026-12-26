@@ -46,7 +46,8 @@ set_source_files_properties(${S}/smscore.c PROPERTIES COMPILE_OPTIONS "-Wall;-We
 add_executable(sms src/sms.c ${S}/smscore.c ${S}/smscv.c ${S}/nescv.c ${CORE})
 target_include_directories(sms PRIVATE ${S} ${S}/port ${CMAKE_CURRENT_LIST_DIR}/vendor/smsplus ${PARROTCART_SDK}/midihello)
 # LSB_FIRST: the Z80's register pairs, little-endian (as pico-smsplus has it).
-# SMS_224_SHIFT: the 224-line mode loses 16 lines at the top and the bottom.
+# SMS_224_SHIFT: the 224-line mode loses 16 lines at the top and the bottom
+# (or it's squeezed: smscv.h's SMSCV_TALL, the same 16).
 # CACHEDTILES: SMS Plus's tile cache, 64 bytes a tile.
 # NESCV_LUTS: nescv_band_luts(), for the grey background's dots (smscv.h).
 # NESCV_HEAL: each list sends a register and a slice of VRAM again, so a byte
@@ -63,7 +64,7 @@ cvpsram_use(sms)
 cvpad_use(sms)                              # USB game pads: the port is a host
 pico_enable_stdio_usb(sms 0)
 pico_enable_stdio_uart(sms 0)
-cvcart_plugin(sms ID parrotcart.mastersystem NAME "SMS & Game Gear" VERSION 0.3.2 BY "Parrot Cart"
+cvcart_plugin(sms ID parrotcart.mastersystem NAME "SMS & Game Gear" VERSION 0.3.3 BY "Parrot Cart"
               HOME /SMS OPENS .sms .gg .sg USES usb-host psram ICON src/sms_icon.txt FILE_ICON src/sms_file_icon.txt
               ROOM 78848           # SMS Plus's memory (main()'s core)
               README CART-README.md)

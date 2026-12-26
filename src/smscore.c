@@ -79,6 +79,8 @@ void smscore_bg(int mode) {
     smscore_cv.grey = mode == SMSCORE_BG_GREY;
 }
 
+void smscore_squeeze(bool on) { smscore_cv.squeeze = on; }
+
 uint8_t *smscore_sram(void) { return IS_SG ? NULL : sms.sram; }
 bool smscore_sram_on(void) { return !IS_SG && sms.save; }
 

@@ -106,6 +106,7 @@ void smscv_frame_start(smscv_t *s, nescv_t *enc, int type) {
     s->gg = type == SMSCV_GG;
     s->band_at = 0;
     s->rows = 0;
+    s->tall = false;
     if (enc) memset(s->band, SMSCV_EDGE, sizeof s->band);
     if (enc && s->grey && s->grey_stale) grey_tables(s);
 }
@@ -151,7 +152,14 @@ static void band_out(smscv_t *s, int r) {
 }
 
 void smscv_line(smscv_t *s, int line, const uint8_t *buf) {
-    if (!s->enc || line < 0 || line >= SMSCV_H) return;
+    if (!s->enc) return;
+    if (line == -SMSCV_TALL) s->tall = s->squeeze && !s->gg;   // (the frame's first line, in the 224-line mode)
+    if (s->tall) {
+        line += SMSCV_TALL;
+        if (line % 7 == 6) return;         // one in seven left out
+        line -= line / 7;
+    }
+    if (line < 0 || line >= SMSCV_H) return;
     int r = line >> 3, y = line & 7;
     while (s->band_at < r) band_out(s, s->band_at++);   // (a line skipped: never, as SMS Plus draws them)
     if (r != s->band_at) return;
